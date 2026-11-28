@@ -105,7 +105,7 @@ function Request-Update {
         foreach ($VersionRow in $VersionRows) {
             $RowText = [System.Net.WebUtility]::HtmlDecode($VersionRow.Groups[1].Value)
             $RowText = [regex]::Replace($RowText, '<[^>]+>', ' ')
-            if ($RowText -match '(?<![A-Za-z0-9])2016 \(1607\)(?![A-Za-z0-9])' -and $RowText -match '\b(?<version>\d{5}\.\d{4})\b') {
+            if ($RowText -match '(?<![A-Za-z0-9])2016 \(1607\)(?![A-Za-z0-9])' -and $RowText -match '\b(?<version>\d{5}\.\d{4,})\b') {
                 $LatestVersion = $Matches.version
                 Write-Host -ForegroundColor Green "The latest version of $Category is $LatestVersion"
                 return $LatestVersion
@@ -125,8 +125,8 @@ function Request-Update {
     }
     Write-Host "Retrieved all known links of $Name : $($AllLinks | ConvertTo-Json)"
 
-    $Link = $AllLinks | Where-Object { $_.outerHTML -notmatch '\.NET' -and $_.outerHTML -match 'Windows.*\((\d{5}\.\d{4})\)' } | Select-Object -First 1
-    if ($Link -and $Link.outerHTML -match 'Windows.*\((\d{5}\.\d{4})\)') {
+    $Link = $AllLinks | Where-Object { $_.outerHTML -notmatch '\.NET' -and $_.outerHTML -match 'Windows.*\((\d{5}\.\d{4,})\)' } | Select-Object -First 1
+    if ($Link -and $Link.outerHTML -match 'Windows.*\((\d{5}\.\d{4,})\)') {
         $LatestVersion = $Matches[1]
         Write-Host -ForegroundColor Green "The latest version of $Name is $LatestVersion"
         return $LatestVersion

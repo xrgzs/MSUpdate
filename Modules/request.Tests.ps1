@@ -25,6 +25,27 @@ Describe "Request-Update" {
         }
     }
 
+    Context "When the latest revision has more than 4 digits" {
+        It "Should return the full version" {
+            Mock Invoke-WebRequest -ModuleName request {
+                [pscustomobject]@{
+                    Content    = '<html></html>'
+                    StatusCode = 200
+                    Links      = @(
+                        [pscustomobject]@{
+                            href      = 'selectlang.php?id=8c10c883-071c-43c3-bff8-8ed82fba2436'
+                            outerHTML = 'Windows 11 Insider Preview (26300.10000) amd64'
+                        }
+                    )
+                }
+            }
+
+            $result = Request-Update -Category "w11-26h2"
+
+            $result | Should -Be "26300.10000"
+        }
+    }
+
     Context "When Category is w10-22h2" {
         It "Should return version in format number.number" {
             $result = Request-Update -Category "w10-22h2"
